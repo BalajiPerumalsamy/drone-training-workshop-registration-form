@@ -2,7 +2,7 @@
 
 A web registration form that saves each entry to Google Sheets and sends a confirmation email.
 
-**Live link:** `https://<your-username>.github.io/registration-form/`
+**Live link:** `https://balajiperumalsamy.github.io/registration-form/`
 
 ## Features
 
