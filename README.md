@@ -2,7 +2,7 @@
 
 Online registration form for the Drone Training Workshop organised by araCreate Academy.
 
-Live form: https://balajiperumalsamy.github.io/registration-form/
+Live form: https://balajiperumalsamy.github.io/drone-training-workshop-registration-form/
 
 ## Workshop details
 
