@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Participant Registration Form</title>
+<meta name="claude:search" content="A participant registration form with name, birth date, contact, address, school, qualification and batch fields. It checks each entry and calculates age automatically.">
+<style>
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#17263a;--line:#9aa8b9;--accent:#1f5fbf;--on:#fff;--err:#b3261e;--ok:#1d6b42;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+form{max-width:640px;margin:24px auto;padding:24px;background:var(--card);border-top:6px solid var(--accent);border-radius:4px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+h1,.full{grid-column:1/-1;margin:0}
+label{display:block;font-weight:600}
+input,select,textarea{width:100%;margin-top:4px;padding:9px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px}
+input[type=checkbox]{width:auto;margin-right:8px}
+[aria-invalid=true]{border-color:var(--err)}
+small{display:block;color:var(--err);font-weight:400}
+button{font:inherit;padding:10px 22px;margin-right:8px;border:1px solid var(--accent);border-radius:4px;background:var(--accent);color:var(--on);cursor:pointer}
+button[type=reset]{background:none;color:var(--accent)}
+#done{color:var(--ok);font-weight:600}
+#toast{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:90%;padding:12px 20px;background:#1d6b42;color:#fff;border-radius:4px;font-weight:600}
+#toast:empty{display:none}
+</style>
+</head>
+<body>
+<div id="toast" role="status"></div>
+<form id="f" novalidate>
+<h1>Participant Registration Form</h1>
+<label>First name *<input name="first" maxlength="30"><small></small></label>
+<label>Last name *<input name="last" maxlength="30"><small></small></label>
+<label>Date of birth *<input name="dob" type="date"><small></small></label>
+<label>Age<input name="age" readonly placeholder="Filled from date of birth"><small></small></label>
+<label>Gender<select name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select><small></small></label>
+<label>Email *<input name="email" type="email"><small></small></label>
+<label>Mobile number *<input name="mobile" inputmode="numeric" maxlength="10"><small></small></label>
+<label class="full">Address<textarea name="address" rows="3" maxlength="250"></textarea><small></small></label>
+<label>City<input name="city"><small></small></label>
+<label>State<select name="state" id="state"><option value="">Select</option></select><small></small></label>
+<label>PIN code<input name="pin" inputmode="numeric" maxlength="6"><small></small></label>
+<label>School *<input name="school" maxlength="100"><small></small></label>
+<label>Qualification *<input name="qual" maxlength="50"><small></small></label>
+<label>Batch *<select name="batch"><option value="">Select</option><option>Batch 1</option><option>Batch 2</option></select><small></small></label>
+<label class="full"><input name="agree" type="checkbox">I confirm the details above are correct *<small></small></label>
+<div class="full"><button type="submit">Submit</button><button type="reset">Reset</button></div>
+<p class="full" id="done" role="status"></p>
+</form>
+<script>
+const f=document.getElementById('f'),el=f.elements,done=document.getElementById('done');
+"Andhra Pradesh,Arunachal Pradesh,Assam,Bihar,Chhattisgarh,Goa,Gujarat,Haryana,Himachal Pradesh,Jharkhand,Karnataka,Kerala,Madhya Pradesh,Maharashtra,Manipur,Meghalaya,Mizoram,Nagaland,Odisha,Punjab,Rajasthan,Sikkim,Tamil Nadu,Telangana,Tripura,Uttar Pradesh,Uttarakhand,West Bengal,Andaman and Nicobar Islands,Chandigarh,Dadra and Nagar Haveli and Daman and Diu,Delhi,Jammu and Kashmir,Ladakh,Lakshadweep,Puducherry".split(',').forEach(s=>document.getElementById('state').add(new Option(s)));
+const now=new Date(),today=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+el.dob.max=today;
+el.dob.addEventListener('input',()=>{
+  const v=el.dob.value;
+  if(!v||v>today){el.age.value='';return}
+  let a=today.slice(0,4)-v.slice(0,4);
+  if(today.slice(5)<v.slice(5))a--;
+  el.age.value=a;
+});
+const rules={
+  first:[/^[\p{L} ]{2,30}$/u,'Enter 2 to 30 letters'],
+  last:[/^[\p{L} ]{1,30}$/u,'Enter 1 to 30 letters'],
+  email:[/^[^\s@]+@[^\s@]+\.[^\s@]+$/,'Enter a valid email, like name@example.com'],
+  mobile:[/^\d{10}$/,'Enter 10 digits'],
+  city:[/^[\p{L} ]*$/u,'Enter letters only'],
+  pin:[/^(\d{6})?$/,'Enter 6 digits'],
+  school:[/\S/,'Enter your school name'],
+  qual:[/\S/,'Enter your qualification'],
+  batch:[/./,'Select a batch']
+};
+function mark(input,msg){
+  input.setAttribute('aria-invalid',!!msg);
+  input.parentElement.querySelector('small').textContent=msg;
+}
+function check(n){
+  const i=el[n];
+  if(n==='dob')mark(i,i.value&&i.value<=today?'':'Choose your date of birth');
+  else if(n==='agree')mark(i,i.checked?'':'Tick the box to continue');
+  else if(rules[n])mark(i,rules[n][0].test(i.value.trim())?'':rules[n][1]);
+}
+const recheck=e=>{
+  done.textContent='';
+  if(e.target.getAttribute('aria-invalid')==='true')check(e.target.name);
+};
+f.addEventListener('input',recheck);
+f.addEventListener('change',recheck);
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  [...Object.keys(rules),'dob','agree'].forEach(check);
+  const bad=f.querySelector('[aria-invalid=true]');
+  if(bad){done.textContent='';bad.focus();return}
+  save();
+});
+const URL_SHEET='https://script.google.com/macros/s/AKfycbyTGyWdyzwKT5Ekem-raoGXVHH7wcfl9LTyWE_UaGqfmhzXzLcKjlee8qiWAhc2zWGF/exec';
+async function save(){
+  const btn=f.querySelector('[type=submit]');
+  if(btn.disabled)return;
+  const body=new URLSearchParams(new FormData(f));
+  for(const [k,v] of [...body])body.set(k,v.trim());
+  btn.disabled=true;
+  done.textContent='Saving...';
+  try{
+    const res=await fetch(URL_SHEET,{method:'POST',body});
+    if((await res.text())!=='OK')throw new Error('not saved');
+    f.reset();
+    done.textContent='';
+    const t=document.getElementById('toast');
+    t.textContent='Registration successful!';
+    clearTimeout(t.timer);
+    t.timer=setTimeout(()=>t.textContent='',4000);
+  }catch(err){
+    done.textContent='Could not confirm the save. Check the sheet before submitting again.';
+  }finally{
+    btn.disabled=false;
+  }
+}
+f.addEventListener('reset',()=>{
+  f.querySelectorAll('[aria-invalid]').forEach(i=>mark(i,''));
+  done.textContent='';
+});
+</script>
+</body>
+</html>
