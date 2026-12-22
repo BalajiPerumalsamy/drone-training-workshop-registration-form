@@ -2,6 +2,8 @@
 
 Online registration form for the Drone Training Workshop organised by araCreate Academy.
 
+Live form: https://balajiperumalsamy.github.io/registration-form/
+
 ## Workshop details
 
 - **Location:** Mettukadai, Erode
